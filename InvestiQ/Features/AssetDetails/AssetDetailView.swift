@@ -140,7 +140,7 @@ private struct PriceChartCard: View {
                     }
                 } else {
                     // No fabricated charts (spec §8): say clearly that history is missing.
-                    ContentUnavailableView("chart.noHistory", systemImage: "chart.xyaxis.line", description: Text("chart.noHistory.detail"))
+                    EmptyStateView("chart.noHistory", systemImage: "chart.xyaxis.line", description: Text("chart.noHistory.detail"))
                 }
             }
         }

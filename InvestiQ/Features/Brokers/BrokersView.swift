@@ -42,7 +42,7 @@ private struct BrokersContent: View {
                         Text(L10n.key("brokers.presence", $0.rawValue)).tag(Optional($0))
                     }
                 }
-                .frame(maxWidth: 360)
+                .frame(maxWidth: 360, alignment: .leading)
                 ForEach(model.filtered) { broker in BrokerCard(model: model, broker: broker) }
                 if let verified = model.verifiedOn {
                     Text(L10n.string(Message("brokers.verifiedOn", [.date(verified)]))).font(.caption).foregroundStyle(.secondary)

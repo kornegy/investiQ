@@ -67,7 +67,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project InvestiQ.xcodeproj -scheme InvestiQ -configuration Debug \
-            -destination 'platform=macOS' test 2>&1 | tee test.log | grep -E "error:|Test Case|TEST (SUCCEEDED|FAILED)|\*\* TEST" || true
+            -destination 'platform=macOS' test 2>&1 | tee test.log | grep -E "error:|Test Case|Layout check|TEST (SUCCEEDED|FAILED)|\*\* TEST" || true
           if ! grep -q "TEST SUCCEEDED" test.log; then
             echo "---- tail of test.log ----"
             tail -250 test.log

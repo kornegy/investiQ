@@ -52,7 +52,7 @@ private struct SimulatorContent: View {
                             Text(overview.portfolio.name).tag(Optional(overview.portfolio.id))
                         }
                     }
-                    .frame(maxWidth: 360)
+                    .frame(maxWidth: 360, alignment: .leading)
                 }
                 if let selected = model.selected {
                     SessionHeader(model: model, overview: selected)
@@ -157,7 +157,7 @@ private struct OrderCard: View {
                             Text(entry.instrument.name).tag(Optional(entry.id))
                         }
                     }
-                    .frame(maxWidth: 360)
+                    .frame(maxWidth: 360, alignment: .leading)
                     TextField("simulator.order.quantity", text: $model.orderQuantityText)
                         .textFieldStyle(.roundedBorder)
                         .frame(maxWidth: 120)

@@ -54,16 +54,16 @@ private struct NewsList: View {
                         Text("news.filter.all").tag(NewsCategory?.none)
                         ForEach(NewsCategory.allCases, id: \.self) { Text(L10n.key("news.category", $0.rawValue)).tag(Optional($0)) }
                     }
-                    .frame(maxWidth: 260)
+                    .frame(maxWidth: 260, alignment: .leading)
                     Picker("news.filter.type", selection: $model.typeFilter) {
                         Text("news.filter.all").tag(StatementType?.none)
                         ForEach(StatementType.allCases, id: \.self) { Text(L10n.key("news.type", $0.rawValue)).tag(Optional($0)) }
                     }
-                    .frame(maxWidth: 240)
+                    .frame(maxWidth: 240, alignment: .leading)
                     Toggle("news.filter.mine", isOn: $model.onlyMyInstruments)
                 }
                 if model.filtered.isEmpty && !model.isLoading {
-                    ContentUnavailableView("news.empty.title", systemImage: "newspaper", description: Text("news.empty.description"))
+                    EmptyStateView("news.empty.title", systemImage: "newspaper", description: Text("news.empty.description"))
                 }
                 ForEach(model.filtered) { article in
                     NewsCard(model: model, article: article)
@@ -180,12 +180,12 @@ private struct CalendarList: View {
                         Text("news.filter.all").tag(EconomicEventKind?.none)
                         ForEach(EconomicEventKind.allCases, id: \.self) { Text(L10n.key("calendar.kind", $0.rawValue)).tag(Optional($0)) }
                     }
-                    .frame(maxWidth: 280)
+                    .frame(maxWidth: 280, alignment: .leading)
                     Picker("calendar.filter.region", selection: $model.regionFilter) {
                         Text("news.filter.all").tag(String?.none)
                         ForEach(model.regions, id: \.self) { Text($0).tag(Optional($0)) }
                     }
-                    .frame(maxWidth: 200)
+                    .frame(maxWidth: 200, alignment: .leading)
                 }
                 ForEach(model.days, id: \.date) { day in
                     VStack(alignment: .leading, spacing: Spacing.xs) {

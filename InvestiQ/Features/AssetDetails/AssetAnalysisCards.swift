@@ -251,7 +251,7 @@ private struct ForecastValidationCard: View {
                     Picker("forecast.model", selection: $model.forecastModel) {
                         ForEach(ForecastModelID.allCases, id: \.self) { Text(L10n.key("forecast.model", $0.rawValue)).tag($0) }
                     }
-                    .frame(maxWidth: 260)
+                    .frame(maxWidth: 260, alignment: .leading)
                     Picker("forecast.horizon", selection: $model.forecastHorizon) {
                         ForEach(ForecastHorizon.allCases) { Text(LocalizedStringKey($0.labelKey)).tag($0) }
                     }

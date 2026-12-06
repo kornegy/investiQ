@@ -101,9 +101,8 @@ final class InvestiQUITests: XCTestCase {
         }
     }
 
-    /// Picks Czech on the first step (the whole app switches at once), then walks every onboarding step
-    /// choosing the second option of each question (an adult profile) and fails if any label is an
-    /// unresolved key.
+    /// Picks Czech on the first step (the whole app switches at once), then walks every onboarding step and
+    /// fails if any label is an unresolved key.
     @MainActor
     func testOnboardingLanguageChoiceAndTranslatedText() throws {
         let app = launchApp()
@@ -117,11 +116,21 @@ final class InvestiQUITests: XCTestCase {
         XCTAssertTrue(waitUntil(continueButton, shows: "Pokračovat"),
                       "interface did not switch to Czech. Hierarchy:\n\(app.debugDescription)")
 
+        try finishOnboarding(app, checkingRawKeys: true)
+        try assertNoRawKeys(app, on: "overview after onboarding", settle: 2)
+        XCTAssertTrue(app.descendants(matching: .any).matching(shows("Přehled")).firstMatch.waitForExistence(timeout: 10),
+                      "the language chosen in onboarding is kept in the app")
+    }
+
+    /// Walks every onboarding step choosing the second option of each question (an adult profile) and
+    /// finishes; with `checkingRawKeys`, also fails if any label on a step is an unresolved key.
+    @MainActor
+    private func finishOnboarding(_ app: XCUIApplication, checkingRawKeys: Bool) throws {
         var goalChosen = false
         var finished = false
         for step in 0..<12 where !finished {
-            try assertNoRawKeys(app, on: "onboarding step \(step)")
-            // Step 0 holds only the language choice, which stays Czech.
+            if checkingRawKeys { try assertNoRawKeys(app, on: "onboarding step \(step)") }
+            // Step 0 holds only the language choice, which is left as it is.
             if step > 0 {
                 let groups = app.radioGroups
                 for index in 0..<groups.count {
@@ -135,7 +144,7 @@ final class InvestiQUITests: XCTestCase {
             }
             let finish = element(app, "onboarding.finish")
             if finish.exists {
-                try assertNoRawKeys(app, on: "onboarding summary")
+                if checkingRawKeys { try assertNoRawKeys(app, on: "onboarding summary") }
                 XCTAssertTrue(finish.isEnabled, "cannot finish onboarding")
                 finish.click()
                 finished = true
@@ -146,11 +155,7 @@ final class InvestiQUITests: XCTestCase {
             }
         }
         XCTAssertTrue(finished, "onboarding did not reach the summary step")
-        let overview = element(app, "sidebar.overview")
-        XCTAssertTrue(overview.waitForExistence(timeout: 20))
-        try assertNoRawKeys(app, on: "overview after onboarding", settle: 2)
-        XCTAssertTrue(app.descendants(matching: .any).matching(shows("Přehled")).firstMatch.waitForExistence(timeout: 10),
-                      "the language chosen in onboarding is kept in the app")
+        XCTAssertTrue(element(app, "sidebar.overview").waitForExistence(timeout: 20), "main window not shown after onboarding")
     }
 
     @MainActor
@@ -186,5 +191,65 @@ final class InvestiQUITests: XCTestCase {
         lockPassword.typeText(password)
         element(app, "lock.unlock").click()
         XCTAssertTrue(element(app, "onboarding.continue").waitForExistence(timeout: 20))
+    }
+
+    // MARK: - Layout
+
+    /// Largest allowed distance between an empty state's centre and the content pane's centre. The pane edge is
+    /// taken from the sidebar list, which can sit a few points inside the sidebar; left-aligned empty states
+    /// (the bug) were about 150 pt off.
+    private static let centringTolerance: CGFloat = 30
+    /// The portfolio toolbar sits right below the title bar; when it slid down it was about 210 pt lower.
+    private static let toolbarMaxDistanceFromTop: CGFloat = 120
+
+    /// Right edge of the sidebar: the list (outline, table or its scroll view) that holds the sidebar items and
+    /// stays in the left half of the window.
+    @MainActor
+    private func sidebarMaxX(_ app: XCUIApplication, window: CGRect) -> CGFloat? {
+        let item = element(app, "sidebar.overview").frame
+        let lists = app.outlines.allElementsBoundByIndex + app.tables.allElementsBoundByIndex
+            + app.scrollViews.allElementsBoundByIndex
+        let frames = lists.map { $0.frame }
+        return frames.first { $0.contains(CGPoint(x: item.midX, y: item.midY)) && $0.maxX < window.midX }?.maxX
+    }
+
+    /// The empty state's title, whether macOS exposes it as its own text or merged with the description.
+    @MainActor
+    private func emptyStateTitle(_ app: XCUIApplication, _ title: String) -> XCUIElement {
+        let predicate = NSPredicate(format: "label BEGINSWITH %@ OR title BEGINSWITH %@ OR value BEGINSWITH %@", title, title, title)
+        return app.descendants(matching: .any).matching(predicate).firstMatch
+    }
+
+    /// A new profile has no portfolio, so Overview, Portfolio and Risk show empty states. They must be centred
+    /// in the content pane and the portfolio toolbar must stay at the top. On a Mac the empty states hugged the
+    /// left edge (`ContentUnavailableView` is only as wide as its text) and the toolbar slid to the middle.
+    @MainActor
+    func testEmptyStatesAreCentredAndToolbarStaysOnTop() throws {
+        let app = launchApp()
+        createProfile(app)
+        XCTAssertTrue(element(app, "onboarding.continue").waitForExistence(timeout: 20))
+        try finishOnboarding(app, checkingRawKeys: false)
+        let window = app.windows.firstMatch.frame
+        let foundEdge = sidebarMaxX(app, window: window)
+        let sidebarEdge = try XCTUnwrap(foundEdge, "sidebar list not found. Hierarchy:\n\(app.debugDescription)")
+        let paneMidX = (sidebarEdge + window.maxX) / 2
+
+        // Risk first: "No portfolio" (Portfolio) is a prefix of "No portfolio yet" (Overview, shown after onboarding).
+        for (section, title) in [("risk", "No positions to analyse"), ("portfolio", "No portfolio"), ("overview", "No portfolio yet")] {
+            element(app, "sidebar.\(section)").click()
+            let text = emptyStateTitle(app, title)
+            XCTAssertTrue(text.waitForExistence(timeout: 10), "\(section): empty state missing. Hierarchy:\n\(app.debugDescription)")
+            print("Layout check: \(section) empty state midX \(text.frame.midX), pane \(sidebarEdge)…\(window.maxX)")
+            XCTAssertLessThan(abs(text.frame.midX - paneMidX), Self.centringTolerance,
+                              "\(section): empty state not centred (midX \(text.frame.midX), pane centre \(paneMidX))")
+        }
+
+        element(app, "sidebar.portfolio").click()
+        let addTransaction = element(app, "portfolio.addTransaction")
+        XCTAssertTrue(addTransaction.waitForExistence(timeout: 10))
+        let toolbar = addTransaction.frame
+        print("Layout check: portfolio toolbar button \(toolbar), window \(window)")
+        XCTAssertLessThan(toolbar.minY - window.minY, Self.toolbarMaxDistanceFromTop, "portfolio toolbar is not at the top")
+        XCTAssertLessThanOrEqual(toolbar.maxX, window.maxX, "portfolio toolbar runs past the window edge")
     }
 }

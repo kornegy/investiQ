@@ -39,7 +39,7 @@ private struct RiskContent: View {
                                     .tag(Optional(portfolio.id))
                             }
                         }
-                        .frame(maxWidth: 280)
+                        .frame(maxWidth: 280, alignment: .trailing)
                     }
                 }
                 Picker("risk.tabs", selection: $model.tab) {
@@ -60,8 +60,8 @@ private struct RiskContent: View {
                         case .forecasts: EmptyView()
                         }
                     } else if !model.isLoading {
-                        ContentUnavailableView("risk.empty.title", systemImage: "exclamationmark.shield",
-                                               description: Text("risk.empty.description"))
+                        EmptyStateView("risk.empty.title", systemImage: "exclamationmark.shield",
+                                       description: Text("risk.empty.description"))
                     }
                 }
                 GeneralInformationNote()

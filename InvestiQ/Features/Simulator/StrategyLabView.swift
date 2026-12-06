@@ -22,7 +22,7 @@ struct StrategyLabView: View {
                                     Text("simulator.order.choose").tag(InstrumentID?.none)
                                     ForEach(model.library) { Text($0.instrument.name).tag(Optional($0.id)) }
                                 }
-                                .frame(maxWidth: 380)
+                                .frame(maxWidth: 380, alignment: .leading)
                                 TextField("strategy.weight", text: $row.weightText).textFieldStyle(.roundedBorder).frame(maxWidth: 80)
                                 Text(verbatim: "%")
                                 Button { model.removeRow(row) } label: { Image(systemName: "minus.circle") }

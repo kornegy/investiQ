@@ -30,11 +30,7 @@ private struct OverviewContent: View {
                 header
                 if let error = model.error { InlineMessage(message: error) }
                 if model.portfolios.isEmpty && !model.isLoading {
-                    ContentUnavailableView {
-                        Label("overview.empty.title", systemImage: "briefcase")
-                    } description: {
-                        Text("overview.empty.detail")
-                    } actions: {
+                    EmptyStateView("overview.empty.title", systemImage: "briefcase", description: Text("overview.empty.detail")) {
                         Button("overview.empty.action") { app.selectedSection = .portfolio }
                     }
                 } else if let snapshot = model.snapshot {
@@ -65,7 +61,7 @@ private struct OverviewContent: View {
                 })) {
                     ForEach(model.portfolios) { Text($0.name).tag(Optional($0.id)) }
                 }
-                .frame(maxWidth: 260)
+                .frame(maxWidth: 260, alignment: .trailing)
             }
             Button { Task { await model.load() } } label: { Image(systemName: "arrow.clockwise") }
                 .help(Text("asset.refresh"))
@@ -142,7 +138,7 @@ private struct ValueChartCard: View {
                     if model.performance?.hasGaps == true { Text("overview.chart.gaps").font(.caption).foregroundStyle(.orange) }
                     Text("overview.chart.dailyNote").font(.caption).foregroundStyle(.secondary)
                 } else {
-                    ContentUnavailableView("chart.noHistory", systemImage: "chart.xyaxis.line", description: Text("chart.noHistory.detail"))
+                    EmptyStateView("chart.noHistory", systemImage: "chart.xyaxis.line", description: Text("chart.noHistory.detail"))
                 }
             }
         }

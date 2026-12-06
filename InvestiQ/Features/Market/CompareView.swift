@@ -22,7 +22,7 @@ struct CompareView: View {
                 }
                 .pickerStyle(.segmented)
                 if model.columns.allSatisfy({ $0.rebased.isEmpty }) {
-                    ContentUnavailableView("chart.noHistory", systemImage: "chart.xyaxis.line")
+                    EmptyStateView("chart.noHistory", systemImage: "chart.xyaxis.line")
                 } else {
                     Chart {
                         ForEach(model.columns) { column in

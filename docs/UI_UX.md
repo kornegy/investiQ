@@ -77,6 +77,12 @@ Every data view implements: **loading** (skeleton/ProgressView with label), **em
 primary action), **error** (plain-language cause + retry), **offline** (banner + cached data with age),
 **stale** (badge), **partial** (missing fields listed), **demo** (persistent banner).
 
+Empty states use `EmptyStateView`, never `ContentUnavailableView` directly: that view is only as wide as its
+text, so inside the leading-aligned stacks screens and cards use it sat at their left edge. `EmptyStateView`
+is centred across the full width, and with `fillsHeight` (the only content below a toolbar) fills the pane
+so the toolbar stays at the top. A dropdown `Picker` given `.frame(maxWidth:)` is centred in that frame
+unless an alignment is set: `.leading` in content, `.trailing` next to a header's right edge.
+
 ## 6. Copy rules
 
 * No imperatives to trade ("buy", "sell now"), no urgency ("last chance"), no FOMO, no guarantees.

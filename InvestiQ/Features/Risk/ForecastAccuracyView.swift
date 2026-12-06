@@ -26,8 +26,8 @@ private struct ForecastAccuracyContent: View {
             Text("forecast.record.intro").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if let error = model.error { InlineMessage(message: error) }
             if model.items.isEmpty {
-                ContentUnavailableView("forecast.record.empty.title", systemImage: "list.bullet.clipboard",
-                                       description: Text("forecast.record.empty.description"))
+                EmptyStateView("forecast.record.empty.title", systemImage: "list.bullet.clipboard",
+                               description: Text("forecast.record.empty.description"))
             } else {
                 Card {
                     VStack(alignment: .leading, spacing: Spacing.s) {

@@ -18,6 +18,15 @@ SemVer once releases start.
   `prefix.%@`. All 41 call sites now use `L10n.key(prefix, value)`.
 - Sidebar icons: a fixed 20 pt icon box gives every row the same height and alignment; risk and simulator
   use outline symbols like the other sections.
+- Empty states (icon, title, explanation) hugged the left edge of Overview, Portfolio, Risk, News, the
+  forecast record and the chart cards instead of being centred; on Portfolio the toolbar also slid to the
+  middle of the window. All empty states now use `EmptyStateView`, centred in the full width (and filling
+  the pane below the portfolio toolbar).
+- Dropdowns with a maximum width were centred in it, so the Strategy Lab instrument rows and the
+  Simulator, Brokers and filter pickers looked indented; they now align with the rest of the column.
+- Portfolio toolbar buttons ("New portfolio", "Add transaction") no longer get truncated in a narrow window.
+- UI test: on a new profile the empty states of Overview, Portfolio and Risk must be centred in the
+  content pane and the portfolio toolbar must stay at the top.
 - Guards: `check_l10n.py` rejects interpolated SwiftUI keys and checks every run-time key pattern against
   the catalog; a package test requires an en/ru/cs translation for every enum case used in a run-time key;
   UI tests fail if any visible text is an unresolved key (welcome, all onboarding steps, all ten demo

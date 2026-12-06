@@ -27,11 +27,8 @@ struct RootView: View {
             case .unlocked:
                 MainView()
             case .failed(let message):
-                ContentUnavailableView {
-                    Label("app.error.title", systemImage: "exclamationmark.triangle")
-                } description: {
-                    Text(L10n.string(message))
-                } actions: {
+                EmptyStateView("app.error.title", systemImage: "exclamationmark.triangle",
+                               description: Text(L10n.string(message)), fillsHeight: true) {
                     Button("common.retry") { Task { await app.bootstrap() } }
                 }
             }

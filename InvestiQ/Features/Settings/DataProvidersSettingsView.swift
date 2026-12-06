@@ -9,7 +9,8 @@ struct DataProvidersSettingsView: View {
     var body: some View {
         Group {
             if app.isDemo {
-                ContentUnavailableView("provider.demoOnly", systemImage: "theatermasks", description: Text("provider.demoOnly.detail"))
+                EmptyStateView("provider.demoOnly", systemImage: "theatermasks", description: Text("provider.demoOnly.detail"),
+                               fillsHeight: true)
             } else if let model {
                 ProvidersForm(model: model)
             } else {

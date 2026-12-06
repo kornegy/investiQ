@@ -39,11 +39,9 @@ private struct PortfolioContent: View {
             Divider()
             if let error = model.error { InlineMessage(message: error).padding(Spacing.m) }
             if model.portfolios.isEmpty {
-                ContentUnavailableView {
-                    Label("portfolio.empty.title", systemImage: "briefcase")
-                } description: {
-                    Text(model.kind == .virtual ? "portfolio.empty.virtual" : "portfolio.empty.real")
-                } actions: {
+                EmptyStateView("portfolio.empty.title", systemImage: "briefcase",
+                               description: Text(model.kind == .virtual ? "portfolio.empty.virtual" : "portfolio.empty.real"),
+                               fillsHeight: true) {
                     Button("portfolio.new") { showNewPortfolio = true }
                 }
             } else {
@@ -109,12 +107,16 @@ private struct PortfolioContent: View {
             Picker("portfolio.select", selection: Binding(get: { model.selectedPortfolioID }, set: { id in Task { await model.select(id) } })) {
                 ForEach(model.portfolios) { Text($0.name).tag(Optional($0.id)) }
             }
-            .frame(maxWidth: 260)
+            .frame(maxWidth: 260, alignment: .leading)
             Spacer()
+            // Buttons keep their full titles; when the pane is narrow the portfolio picker gives up the space.
             Button { showNewPortfolio = true } label: { Label("portfolio.new", systemImage: "plus") }
+                .fixedSize()
             Button { editorTransaction = EditorRequest(transaction: nil) } label: { Label("portfolio.addTransaction", systemImage: "plus.circle") }
+                .fixedSize()
                 .disabled(model.selectedPortfolioID == nil)
                 .keyboardShortcut("n", modifiers: [.command, .shift])
+                .accessibilityIdentifier("portfolio.addTransaction")
             Menu {
                 Button("portfolio.import") { showImporter = true }.disabled(model.selectedPortfolioID == nil)
                 Button("portfolio.export") {

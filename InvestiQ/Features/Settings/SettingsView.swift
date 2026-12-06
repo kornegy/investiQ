@@ -66,7 +66,7 @@ private struct SecuritySettingsView: View {
     var body: some View {
         Group {
             if app.isDemo {
-                ContentUnavailableView("settings.security.demoUnavailable", systemImage: "theatermasks")
+                EmptyStateView("settings.security.demoUnavailable", systemImage: "theatermasks", fillsHeight: true)
             } else if let model {
                 SecurityForm(model: model)
             } else {
