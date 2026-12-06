@@ -25,8 +25,12 @@ SemVer once releases start.
 - Dropdowns with a maximum width were centred in it, so the Strategy Lab instrument rows and the
   Simulator, Brokers and filter pickers looked indented; they now align with the rest of the column.
 - Portfolio toolbar buttons ("New portfolio", "Add transaction") no longer get truncated in a narrow window.
+- Settings: the seven tabs no longer fit the tab strip, so labels ran into each other and clicks often
+  missed a tab. Settings now has a category list on the left (like System Settings) with full-row click
+  targets and the section title above its content; the last opened category is remembered.
 - UI test: on a new profile the empty states of Overview, Portfolio and Risk must be centred in the
-  content pane and the portfolio toolbar must stay at the top.
+  content pane and the portfolio toolbar must stay at the top. Another UI test opens every settings category
+  with exactly one click and checks it for unresolved keys.
 - Guards: `check_l10n.py` rejects interpolated SwiftUI keys and checks every run-time key pattern against
   the catalog; a package test requires an en/ru/cs translation for every enum case used in a run-time key;
   UI tests fail if any visible text is an unresolved key (welcome, all onboarding steps, all ten demo

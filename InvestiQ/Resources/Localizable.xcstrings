@@ -9776,29 +9776,6 @@
         }
       }
     },
-    "legal.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Právní informace"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Legal information"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Правовая информация"
-          }
-        }
-      }
-    },
     "legal.version": {
       "extractionState": "manual",
       "localizations": {

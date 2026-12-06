@@ -101,6 +101,32 @@ final class InvestiQUITests: XCTestCase {
         }
     }
 
+    /// Every settings category opens with a single click (the old tab strip often needed a second one) and
+    /// shows no unresolved keys.
+    @MainActor
+    func testSettingsCategoriesOpenWithOneClick() throws {
+        let app = launchApp()
+        let demo = element(app, "welcome.tryDemo")
+        XCTAssertTrue(demo.waitForExistence(timeout: 30), "welcome screen not found. Hierarchy:\n\(app.debugDescription)")
+        demo.click()
+        let settings = element(app, "sidebar.settings")
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.click()
+        let title = element(app, "settings.title")
+        XCTAssertTrue(title.waitForExistence(timeout: 10), "settings title missing. Hierarchy:\n\(app.debugDescription)")
+
+        let categories = [("security", "Security"), ("providers", "Data Providers"), ("notifications", "Notifications"),
+                          ("ai", "AI"), ("data", "Backup & data"), ("legal", "Legal"), ("general", "General")]
+        for (category, expectedTitle) in categories {
+            let item = element(app, "settings.category.\(category)")
+            XCTAssertTrue(item.waitForExistence(timeout: 5), "missing settings category \(category)")
+            item.click()
+            XCTAssertTrue(waitUntil(title, shows: expectedTitle, timeout: 2),
+                          "\(category) did not open with one click. Hierarchy:\n\(app.debugDescription)")
+            try assertNoRawKeys(app, on: "settings → \(category)", settle: 1)
+        }
+    }
+
     /// Picks Czech on the first step (the whole app switches at once), then walks every onboarding step and
     /// fails if any label is an unresolved key.
     @MainActor
@@ -214,9 +240,11 @@ final class InvestiQUITests: XCTestCase {
     }
 
     /// The empty state's title, whether macOS exposes it as its own text or merged with the description.
+    /// `value` is compared with `==` only: it is a number for segmented controls and check boxes, and a
+    /// substring test on a number makes the whole query fail ("Timed out while evaluating UI query").
     @MainActor
     private func emptyStateTitle(_ app: XCUIApplication, _ title: String) -> XCUIElement {
-        let predicate = NSPredicate(format: "label BEGINSWITH %@ OR title BEGINSWITH %@ OR value BEGINSWITH %@", title, title, title)
+        let predicate = NSPredicate(format: "value == %@ OR label BEGINSWITH %@ OR title BEGINSWITH %@", title, title, title)
         return app.descendants(matching: .any).matching(predicate).firstMatch
     }
 

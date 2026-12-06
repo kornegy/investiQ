@@ -71,6 +71,10 @@ tabs: **Overview** (chart, key metrics), **Analysis** (stock/bond/ETF specific),
 | Gains/losses | Text + arrow glyph (▲/▼/–) + sign; colour only as reinforcement; colour-blind safe palette (blue/orange option in Settings) |
 | Components | `Card`, `MetricTile`, `InfoTooltip`, `SourceBadge`, `FreshnessBadge`, `StatusBadge`, `EmptyStateView`, `ErrorStateView`, `OfflineBanner`, `DemoBanner`, `ExternalLinkButton`, `FormSection`, `CurrencyField`, `DataTable` (SwiftUI `Table`), chart wrappers (`LineChartCard`, `AllocationChart`, `RangeBandChart`) |
 
+Settings uses a category list on the left of its pane (General, Security, Data providers, Notifications,
+AI, Backup & data, Legal) and shows the category title above its content. It is not a `TabView`: seven
+categories with Russian and Czech labels overflow the macOS tab strip, which then misses clicks.
+
 ## 5. States
 
 Every data view implements: **loading** (skeleton/ProgressView with label), **empty** (explanation +

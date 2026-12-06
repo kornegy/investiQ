@@ -69,6 +69,8 @@ jobs:
           xcodebuild -project InvestiQ.xcodeproj -scheme InvestiQ -configuration Debug \
             -destination 'platform=macOS' test 2>&1 | tee test.log | grep -E "error:|Test Case|Layout check|TEST (SUCCEEDED|FAILED)|\*\* TEST" || true
           if ! grep -q "TEST SUCCEEDED" test.log; then
+            echo "---- activity before each failure ----"
+            grep -B60 -E ": error: -\\[" test.log | head -600 || true
             echo "---- tail of test.log ----"
             tail -250 test.log
             echo "---- crash reports ----"

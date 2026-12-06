@@ -2,27 +2,84 @@ import SwiftUI
 import InvestiQCore
 import InvestiQPresentation
 
+/// Settings categories, listed on the left like System Settings.
+enum SettingsCategory: String, CaseIterable, Identifiable {
+    case general, security, providers, notifications, ai, data, legal
+
+    var id: String { rawValue }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .general: "settings.tab.general"
+        case .security: "settings.tab.security"
+        case .providers: "settings.tab.providers"
+        case .notifications: "settings.tab.notifications"
+        case .ai: "settings.tab.ai"
+        case .data: "settings.tab.data"
+        case .legal: "settings.tab.legal"
+        }
+    }
+
+    /// Same fixed icon box as the main sidebar, so icons of different widths line up.
+    @MainActor var icon: SidebarIcon {
+        switch self {
+        case .general: SidebarIcon(systemName: "gearshape")
+        case .security: SidebarIcon(systemName: "lock.shield")
+        case .providers: SidebarIcon(systemName: "network")
+        case .notifications: SidebarIcon(systemName: "bell")
+        case .ai: SidebarIcon(systemName: "sparkles")
+        case .data: SidebarIcon(systemName: "externaldrive")
+        case .legal: SidebarIcon(systemName: "doc.text")
+        }
+    }
+}
+
+/// A category list instead of `TabView`: with seven categories the macOS tab strip no longer fit the pane,
+/// its labels ran into each other and a click near a label's edge often missed the tab (first manual test
+/// on a Mac). The list has room for long labels in every language and full-row click targets.
 struct SettingsView: View {
-    @Environment(AppModel.self) private var app
+    /// Width of the category list; fits the longest label ("Резервные копии и данные") with its icon.
+    private static let categoryListWidth: CGFloat = 230
+
+    /// Kept per window, so returning to Settings shows the category the user left.
+    @SceneStorage("settingsCategory") private var category: SettingsCategory = .general
 
     var body: some View {
-        TabView {
-            GeneralSettingsView()
-                .tabItem { Label("settings.tab.general", systemImage: "gearshape") }
-            SecuritySettingsView()
-                .tabItem { Label("settings.tab.security", systemImage: "lock.shield") }
-            DataProvidersSettingsView()
-                .tabItem { Label("settings.tab.providers", systemImage: "network") }
-            NotificationSettingsView()
-                .tabItem { Label("settings.tab.notifications", systemImage: "bell") }
-            AISettingsView()
-                .tabItem { Label("settings.tab.ai", systemImage: "sparkles") }
-            DataManagementView()
-                .tabItem { Label("settings.tab.data", systemImage: "externaldrive") }
-            LegalSettingsView()
-                .tabItem { Label("settings.tab.legal", systemImage: "doc.text") }
+        HStack(spacing: 0) {
+            List(SettingsCategory.allCases, selection: Binding(
+                get: { category },
+                set: { if let selected = $0 { category = selected } })) { item in
+                Label { Text(item.title) } icon: { item.icon }
+                    .padding(.vertical, Spacing.xs)
+                    .tag(item)
+                    .accessibilityIdentifier("settings.category.\(item.rawValue)")
+            }
+            .listStyle(.sidebar)
+            .frame(width: Self.categoryListWidth)
+            Divider()
+            VStack(alignment: .leading, spacing: 0) {
+                Text(category.title)
+                    .font(.title2.bold())
+                    .padding(.horizontal, Spacing.xl)
+                    .padding(.top, Spacing.l)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("settings.title")
+                content
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
         }
-        .padding(Spacing.l)
+    }
+
+    @ViewBuilder private var content: some View {
+        switch category {
+        case .general: GeneralSettingsView()
+        case .security: SecuritySettingsView()
+        case .providers: DataProvidersSettingsView()
+        case .notifications: NotificationSettingsView()
+        case .ai: AISettingsView()
+        case .data: DataManagementView()
+        case .legal: LegalSettingsView()
+        }
     }
 }
 
@@ -134,8 +191,8 @@ private struct SecurityForm: View {
 private struct LegalSettingsView: View {
     var body: some View {
         ScrollView {
+            // The pane title ("Legal") comes from SettingsView.
             VStack(alignment: .leading, spacing: Spacing.l) {
-                Text("legal.title").font(.title2.bold())
                 Text("disclaimer.notAdvice").fixedSize(horizontal: false, vertical: true)
                 Text("legal.riskDisclosure").fixedSize(horizontal: false, vertical: true)
                 Text("legal.investorProtection").fixedSize(horizontal: false, vertical: true)
@@ -143,7 +200,7 @@ private struct LegalSettingsView: View {
                 Text(L10n.string(.init("legal.version", [.text(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?")])))
                     .font(.caption).foregroundStyle(.secondary)
             }
-            .padding(Spacing.l)
+            .padding(Spacing.xl)
             .frame(maxWidth: 680, alignment: .leading)
         }
     }
