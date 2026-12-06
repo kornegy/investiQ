@@ -1,15 +1,15 @@
 # InvestiQ — Testing report
 
-Date: 2026-11-26 · Commit: see `git log -1` on branch `claude/upbeat-cori-u977ll`.
+Date: 2026-12-06 · Commit: see `git log -1` on branch `claude/upbeat-cori-u977ll`.
 
 ## Summary
 
 | Suite | Where | Result |
 |---|---|---|
 | Package tests (`InvestiQKit`, XCTest) | Linux, Docker `swift:6.2-noble` (`./scripts/test-linux.sh`) | **246 passed, 0 failed** |
-| Package tests incl. Keychain adapter | macOS 26 runner, GitHub Actions (`swift test`) | passed (run #25) |
-| App build (`xcodebuild build`, Xcode 26) incl. Foundation Models adapter | macOS 26 runner | passed (run #25) |
-| UI tests (`InvestiQUITests`: demo navigation through all sections; language choice switches the app to Czech; every onboarding step; create profile → lock → unlock; no visible text may be an unresolved localisation key) | macOS 26 runner | passed (run #25) |
+| Package tests incl. Keychain adapter | macOS 26 runner, GitHub Actions (`swift test`) | passed (run #31) |
+| App build (`xcodebuild build`, Xcode 26) incl. Foundation Models adapter | macOS 26 runner | passed (run #31) |
+| UI tests (`InvestiQUITests`: demo navigation through all sections; language choice switches the app to Czech; every onboarding step; create profile → lock → unlock; empty states centred in the content pane and the portfolio toolbar at the top; every settings category opens with one click; no visible text may be an unresolved localisation key) | macOS 26 runner | passed (run #31) |
 | Localisation completeness (1 259 keys × ru/en/cs, placeholder parity, `%` escaping, no interpolated SwiftUI keys, run-time key patterns exist) | CI lint job | passed |
 | Copy lint (manipulative/promissory phrases incl. lessons) | CI lint job | passed |
 | Lessons generated from source (structure identical in 3 languages) | CI lint job | passed |
@@ -20,6 +20,12 @@ https://github.com/kornegy/investiQ/actions/runs/45643584669
 Run #25 (after the first manual test on a Mac: raw-key fix, sidebar icons, onboarding language choice,
 Xcode string extraction off) passed every job, including the three UI tests:
 https://github.com/kornegy/investiQ/actions/runs/45807156813
+
+Run #31 (second manual test: centred empty states, aligned pickers, settings category list) passed every
+job, including all five UI tests. Measured on the 960 pt wide window: the content pane spans x 261…992
+(centre 626.5) and the empty states of Overview, Portfolio and Risk are centred at x 626; the portfolio
+toolbar sits 64 pt below the top of the window:
+https://github.com/kornegy/investiQ/actions/runs/47650743145
 
 ## Coverage by area (package tests)
 
