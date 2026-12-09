@@ -83,8 +83,16 @@ published rules.
 
 ## ADR-012 Localisation through message descriptors
 
-Business logic returns `Message(key, arguments)`; the app resolves keys via String Catalogs (ru/en/cs)
-and formats typed arguments with the user's locale. Long-form lessons are per-language JSON.
+Business logic returns `Message(key, arguments)`; the app resolves keys from `Localizable.strings`
+(ru/en/cs) and formats typed arguments with the user's locale. Long-form lessons are per-language JSON.
+
+Amendment (2026-12): the strings were first shipped as a String Catalog (`Localizable.xcstrings`)
+generated from `Localization/*.json`. Xcode re-serialises a catalog in its own format whenever it builds
+the target, even with `SWIFT_EMIT_LOC_STRINGS = NO`, so every local build left a change in a generated,
+tracked file and blocked `git pull`. The generator now writes one `Localizable.strings` per language,
+which Xcode never rewrites; at run time nothing changes (Xcode compiles a catalog into the same files).
+No plural rules are used; if they are needed later, generate `.stringsdict` files the same way. CI fails
+if building or testing the app changes any tracked file.
 
 ## ADR-013 Xcode project with file-system synchronised groups + local package
 

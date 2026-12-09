@@ -2,7 +2,7 @@
 """Checks localisation completeness:
 1. every key in Localization/*.json has en, ru and cs values with matching placeholders;
 2. every literal localisation key used in Swift sources exists;
-3. the generated Localizable.xcstrings is up to date;
+3. the generated <lang>.lproj/Localizable.strings files are up to date and parse back to the same values;
 4. the app never builds a SwiftUI key from an interpolated literal (`LocalizedStringKey("a.\\(b)")` looks up
    "a.%@" and shows the raw key on screen) and every key assembled at run time can match a real key.
 """
@@ -111,6 +111,35 @@ def check_dynamic_keys(entries, errors):
     return errors
 
 
+STRINGS_LINE = re.compile(r'^"((?:[^"\\]|\\.)*)" = "((?:[^"\\]|\\.)*)";$')
+STRINGS_ESCAPES = {"\\": "\\", '"': '"', "n": "\n", "t": "\t", "r": "\r"}
+
+
+def unescape(text):
+    return re.sub(r"\\(.)", lambda m: STRINGS_ESCAPES.get(m.group(1), m.group(0)), text)
+
+
+def check_generated_strings(entries, errors):
+    """Parses each generated Localizable.strings back and compares every value with Localization/*.json."""
+    for lang in LANGUAGES:
+        path = ROOT / "InvestiQ" / "Resources" / f"{lang}.lproj" / "Localizable.strings"
+        if not path.exists():
+            errors.append(f"{path.relative_to(ROOT)} missing: run scripts/build_strings.py")
+            continue
+        parsed = {}
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            if not line or line.startswith("/*"):
+                continue
+            match = STRINGS_LINE.match(line)
+            if not match:
+                errors.append(f"{path.relative_to(ROOT)}:{number}: not a valid .strings line")
+                continue
+            parsed[unescape(match.group(1))] = unescape(match.group(2))
+        expected = {key: values[lang] for key, values in entries.items()}
+        if parsed != expected:
+            errors.append(f"{path.relative_to(ROOT)} is out of date: run scripts/build_strings.py")
+
+
 def main():
     errors = []
     entries = load()
@@ -145,10 +174,7 @@ def main():
 
     check_dynamic_keys(entries, errors)
 
-    catalog_path = ROOT / "InvestiQ" / "Resources" / "Localizable.xcstrings"
-    catalog = json.loads(catalog_path.read_text(encoding="utf-8")) if catalog_path.exists() else {"strings": {}}
-    if set(catalog["strings"]) != set(entries):
-        errors.append("Localizable.xcstrings is out of date: run scripts/build_xcstrings.py")
+    check_generated_strings(entries, errors)
 
     if errors:
         print("\n".join(errors))

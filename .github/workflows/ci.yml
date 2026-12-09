@@ -19,10 +19,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: String catalog is generated from Localization/*.json
+      - name: Localizable.strings are generated from Localization/*.json
         run: |
-          python3 scripts/build_xcstrings.py
-          git diff --exit-code InvestiQ/Resources/Localizable.xcstrings
+          python3 scripts/build_strings.py
+          git diff --exit-code InvestiQ/Resources
       - name: Lessons are generated from Content/lessons (identical structure in ru/en/cs)
         run: |
           python3 -B scripts/build_lessons.py
@@ -78,6 +78,15 @@ jobs:
             for report in ~/Library/Logs/DiagnosticReports/InvestiQ*; do
               [ -f "$report" ] && head -150 "$report"
             done
+            exit 1
+          fi
+      - name: Building and testing leave the checkout unchanged
+        # Xcode rewrote the old String Catalog on every build, which blocked `git pull` on developers' Macs.
+        run: |
+          if ! git diff --quiet; then
+            echo "Xcode changed tracked files:"
+            git diff --stat
+            git diff | head -80
             exit 1
           fi
       - name: Upload logs

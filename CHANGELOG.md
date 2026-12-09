@@ -25,6 +25,11 @@ SemVer once releases start.
 - Dropdowns with a maximum width were centred in it, so the Strategy Lab instrument rows and the
   Simulator, Brokers and filter pickers looked indented; they now align with the rest of the column.
 - Portfolio toolbar buttons ("New portfolio", "Add transaction") no longer get truncated in a narrow window.
+- `git pull` kept failing on developers' Macs ("Your local changes … Localizable.xcstrings would be
+  overwritten"): Xcode rewrites a String Catalog in its own format on every build, even with string
+  extraction off. The strings are now generated as `<lang>.lproj/Localizable.strings`
+  (`scripts/build_strings.py`), which Xcode never rewrites; `check_l10n.py` parses them back and compares
+  every value, and CI fails if building or testing changes any tracked file.
 - The window title showed "Trh" on the Market screen while the app was in Russian: a localised window
   title is drawn by AppKit in the system language. Every section and the asset page now keep the product
   name "InvestiQ" as the window title (the asset page shows the instrument name in its own header).

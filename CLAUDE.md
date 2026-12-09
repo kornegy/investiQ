@@ -73,9 +73,10 @@ python3 scripts/lint_copy.py && python3 scripts/check_l10n.py
 * No magic numbers — named constants with a comment for financial thresholds (link the method ID).
 * No silent error handling: no `try?` on user data paths; typed errors.
 * User-facing strings never in business logic: return `Message(key:arguments:)`; add keys to
-  `Localization/*.json` with ru, en and cs translations and run `scripts/build_xcstrings.py`. The generated
-  `InvestiQ/Resources/Localizable.xcstrings` is never edited by hand; Xcode string extraction is off
-  (`SWIFT_EMIT_LOC_STRINGS = NO`) so builds do not rewrite it.
+  `Localization/*.json` with ru, en and cs translations and run `scripts/build_strings.py`. The generated
+  `InvestiQ/Resources/<lang>.lproj/Localizable.strings` are never edited by hand. No String Catalog
+  (`.xcstrings`): Xcode rewrites a catalog on every build, which then blocks `git pull` (CI fails if a build
+  changes any tracked file).
 * Keys assembled at run time: `L10n.key("news.type", type.rawValue)`, never
   `LocalizedStringKey("news.type.\(type.rawValue)")` (SwiftUI would look up `news.type.%@` and show the raw key).
 * Copy rules: no "buy now", "last chance", "missing out", "guaranteed", urgency or FOMO in any language
