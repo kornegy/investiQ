@@ -66,7 +66,7 @@ private struct MarketContent: View {
             }
             .listStyle(.inset)
         }
-        .navigationTitle(Text("section.market"))
+        .appWindowTitle()
         .sheet(isPresented: $showCompare) { CompareView(ids: model.compareSelection) }
     }
 

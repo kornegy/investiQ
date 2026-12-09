@@ -184,6 +184,16 @@
     "ru": "Проверить в официальном реестре",
     "cs": "Ověřit v oficiálním registru"
   },
+  "brokers.details.show": {
+    "en": "Details",
+    "ru": "Подробнее",
+    "cs": "Podrobnosti"
+  },
+  "brokers.details.hide": {
+    "en": "Hide details",
+    "ru": "Скрыть подробности",
+    "cs": "Skrýt podrobnosti"
+  },
   "brokers.website": {
     "en": "Official website",
     "ru": "Официальный сайт",

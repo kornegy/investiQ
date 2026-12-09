@@ -25,6 +25,13 @@ SemVer once releases start.
 - Dropdowns with a maximum width were centred in it, so the Strategy Lab instrument rows and the
   Simulator, Brokers and filter pickers looked indented; they now align with the rest of the column.
 - Portfolio toolbar buttons ("New portfolio", "Add transaction") no longer get truncated in a narrow window.
+- The window title showed "Trh" on the Market screen while the app was in Russian: a localised window
+  title is drawn by AppKit in the system language. Every section and the asset page now keep the product
+  name "InvestiQ" as the window title (the asset page shows the instrument name in its own header).
+- Broker directory: country names followed the system language ("Německo" in a Russian interface); they
+  now follow the app language. Broker cards are compact (legal entity, country, availability in Czechia,
+  licence, register check); "Details" expands the supervisor, protection schemes, costs, limits, open
+  questions and sources in place.
 - The general-information disclaimer stood in the middle of short screens (right after the content) and
   scrolled away on long ones. It is now a quiet, centred footer at the bottom of the main window under
   every section, and at the bottom of the comparison sheet; screens no longer repeat it. A UI test checks

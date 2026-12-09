@@ -55,9 +55,13 @@ private struct BrokersContent: View {
     }
 }
 
+/// Compact by default: brand, legal entity, country, availability in Czechia and licence, with the register
+/// check always at hand. "Details" expands the rest in the same table (supervisor, protection schemes,
+/// costs, limits, open questions, sources), so the list of firms stays easy to scan.
 private struct BrokerCard: View {
     let model: BrokersViewModel
     let broker: BrokerEntry
+    @State private var showsDetails = false
 
     var body: some View {
         Card {
@@ -65,41 +69,55 @@ private struct BrokerCard: View {
                 Text(broker.brand).font(.title3.bold())
                 Grid(alignment: .leading, horizontalSpacing: Spacing.l, verticalSpacing: Spacing.xs) {
                     row("brokers.field.legalName", broker.legalName)
-                    row("brokers.field.country", Locale.current.localizedString(forRegionCode: broker.country) ?? broker.country)
-                    row("brokers.field.regulator", broker.regulator)
-                    row("brokers.field.licence", L10n.string("brokers.licence.\(broker.licence.rawValue)"))
+                    row("brokers.field.country", L10n.locale.localizedString(forRegionCode: broker.country) ?? broker.country)
                     row("brokers.field.presence", L10n.string("brokers.presence.\(broker.czechPresence.rawValue)"))
-                    row("brokers.field.protection", protectionText)
-                    if let deposit = broker.depositProtectionCapEUR {
-                        row("brokers.field.deposit", L10n.string(Message("brokers.deposit.value", [.integer(deposit)])))
-                    }
-                    row("brokers.field.fees", broker.fees ?? notVerified)
-                    row("brokers.field.fxFees", broker.fxFees ?? notVerified)
-                    row("brokers.field.minimum", broker.minimumDeposit ?? notVerified)
-                    row("brokers.field.age", broker.minimumAge.map { "\($0)+" } ?? notVerified)
-                    row("brokers.field.instruments", broker.instrumentTypes?.joined(separator: ", ") ?? notVerified)
-                    row("brokers.field.identity", L10n.string("brokers.identity.general"))
+                    row("brokers.field.licence", L10n.string("brokers.licence.\(broker.licence.rawValue)"))
+                    if showsDetails { detailRows }
                 }
                 .font(.callout)
-                if let note = broker.investorProtection?.note {
-                    Text(LocalizedStringKey(note)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                }
-                ForEach(broker.openQuestionKeys ?? [], id: \.self) { key in
-                    Label(LocalizedStringKey(key), systemImage: "questionmark.circle").font(.caption).foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                if showsDetails { detailNotes }
                 HStack(spacing: Spacing.m) {
+                    Button { withAnimation(.easeInOut(duration: 0.2)) { showsDetails.toggle() } } label: {
+                        Label(detailsButtonTitle, systemImage: showsDetails ? "chevron.up" : "chevron.down")
+                    }
+                    .accessibilityIdentifier("brokers.details")
                     ExternalLinkButton(title: "brokers.register", url: broker.registerURL)
                     if let website = model.websiteURL(broker) { ExternalLinkButton(title: "brokers.website", url: website) }
                 }
-                DisclosureGroup("brokers.sources") {
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        ForEach(broker.sources, id: \.self) { source in
-                            Text(source.host ?? source.absoluteString).font(.caption).textSelection(.enabled)
-                        }
-                        Text(L10n.string(Message("brokers.verifiedOn", [.date(broker.verifiedOn)]))).font(.caption).foregroundStyle(.secondary)
-                    }
+            }
+        }
+    }
+
+    private var detailsButtonTitle: LocalizedStringKey { showsDetails ? "brokers.details.hide" : "brokers.details.show" }
+
+    @ViewBuilder private var detailRows: some View {
+        row("brokers.field.regulator", broker.regulator)
+        row("brokers.field.protection", protectionText)
+        if let deposit = broker.depositProtectionCapEUR {
+            row("brokers.field.deposit", L10n.string(Message("brokers.deposit.value", [.integer(deposit)])))
+        }
+        row("brokers.field.fees", broker.fees ?? notVerified)
+        row("brokers.field.fxFees", broker.fxFees ?? notVerified)
+        row("brokers.field.minimum", broker.minimumDeposit ?? notVerified)
+        row("brokers.field.age", broker.minimumAge.map { "\($0)+" } ?? notVerified)
+        row("brokers.field.instruments", broker.instrumentTypes?.joined(separator: ", ") ?? notVerified)
+        row("brokers.field.identity", L10n.string("brokers.identity.general"))
+    }
+
+    @ViewBuilder private var detailNotes: some View {
+        if let note = broker.investorProtection?.note {
+            Text(LocalizedStringKey(note)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+        ForEach(broker.openQuestionKeys ?? [], id: \.self) { key in
+            Label(LocalizedStringKey(key), systemImage: "questionmark.circle").font(.caption).foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        DisclosureGroup("brokers.sources") {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                ForEach(broker.sources, id: \.self) { source in
+                    Text(source.host ?? source.absoluteString).font(.caption).textSelection(.enabled)
                 }
+                Text(L10n.string(Message("brokers.verifiedOn", [.date(broker.verifiedOn)]))).font(.caption).foregroundStyle(.secondary)
             }
         }
     }

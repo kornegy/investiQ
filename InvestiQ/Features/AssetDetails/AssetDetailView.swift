@@ -62,7 +62,7 @@ private struct AssetDetailContent: View {
             .padding(Spacing.xl)
         }
         .overlay(alignment: .topTrailing) { if model.isLoading { ProgressView().padding() } }
-        .navigationTitle(model.entry?.instrument.name ?? "")
+        .appWindowTitle() // the instrument name is the screen's own header (AssetHeader)
     }
 }
 

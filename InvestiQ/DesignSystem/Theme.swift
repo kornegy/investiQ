@@ -10,6 +10,20 @@ enum Spacing {
     static let xxl: CGFloat = 32
 }
 
+/// The product name. A brand, never translated.
+enum AppBrand {
+    static let name = "InvestiQ"
+}
+
+extension View {
+    /// Window title for every section and sub-screen: always the product name. A localised title here is
+    /// drawn by AppKit in the system language, not the one chosen in the app (Market showed "Trh" while
+    /// the app was in Russian).
+    func appWindowTitle() -> some View {
+        navigationTitle(Text(verbatim: AppBrand.name))
+    }
+}
+
 enum IconSize {
     /// Box for sidebar icons; fits every SF Symbol used there at body size.
     static let sidebar: CGFloat = 20

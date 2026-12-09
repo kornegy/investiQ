@@ -103,7 +103,19 @@ final class InvestiQUITests: XCTestCase {
             item.click()
             try assertNoRawKeys(app, on: section, settle: 2)
             assertDisclaimerFooter(app, on: section, paneMidX: (sidebarEdge + window.maxX) / 2, window: window)
+            // A localised window title is drawn in the system language, not the app's (Market showed "Trh").
+            XCTAssertEqual(app.windows.firstMatch.title, "InvestiQ", "\(section): window title must be the product name")
         }
+
+        // Broker cards are compact; one click on Details shows the rest (fees, protection schemes, sources).
+        element(app, "sidebar.brokers").click()
+        let details = element(app, "brokers.details")
+        XCTAssertTrue(details.waitForExistence(timeout: 10), "broker card has no Details button")
+        let fees = app.descendants(matching: .any).matching(shows("Trading fees")).firstMatch
+        XCTAssertFalse(fees.exists, "broker details are shown before Details is clicked")
+        details.click()
+        XCTAssertTrue(fees.waitForExistence(timeout: 2), "Details did not open the broker's details")
+        try assertNoRawKeys(app, on: "broker details")
     }
 
     /// Every settings category opens with a single click (the old tab strip often needed a second one) and
