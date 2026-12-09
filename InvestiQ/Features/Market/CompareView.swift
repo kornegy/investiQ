@@ -58,10 +58,12 @@ struct CompareView: View {
                     }
                 }
                 Text("market.compare.currencyNote").font(.caption).foregroundStyle(.secondary)
-                GeneralInformationNote()
             } else {
                 ProgressView()
             }
+            Spacer(minLength: 0)
+            // The sheet covers the main window's footer, so it carries its own at the bottom.
+            DisclaimerFooter()
         }
         .padding(Spacing.xl)
         .frame(minWidth: 720, minHeight: 560)

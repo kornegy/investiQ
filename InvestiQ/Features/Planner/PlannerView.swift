@@ -35,7 +35,6 @@ private struct PlannerContent: View {
                 SavingsCard(model: model)
                 PortfolioChangeCard(model: model)
                 GoalsCard(model: model)
-                GeneralInformationNote()
             }
             .padding(Spacing.xl)
         }

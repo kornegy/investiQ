@@ -223,11 +223,31 @@ struct InlineMessage: View {
 }
 
 /// Standard "general information" disclaimer shown at the end of analytical screens (docs/UI_UX.md §6).
+/// The general-information disclaimer inside content (onboarding summary). Screens of the main window and
+/// analysis sheets use `DisclaimerFooter` instead.
 struct GeneralInformationNote: View {
     var body: some View {
         Text("disclaimer.generalInformation")
             .font(.caption)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// The general-information disclaimer as a quiet footer: centred at the bottom of the main window's content
+/// pane, under every section, and of analysis sheets (docs/UI_UX.md §6). Placed once there instead of at the
+/// end of each screen, where it stood in the middle of short screens and scrolled away on long ones.
+/// Secondary colour, not tertiary, so it keeps the 4.5:1 contrast (docs/UI_UX.md §7).
+struct DisclaimerFooter: View {
+    var body: some View {
+        Text("disclaimer.generalInformation")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .accessibilityIdentifier("disclaimer.footer")
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
     }
 }

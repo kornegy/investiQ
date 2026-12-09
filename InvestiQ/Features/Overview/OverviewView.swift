@@ -43,7 +43,6 @@ private struct OverviewContent: View {
                     RiskNotesCard(notes: model.riskNotes)
                     FreshnessCard(valuation: snapshot.valuation)
                 }
-                GeneralInformationNote()
             }
             .padding(Spacing.xl)
         }

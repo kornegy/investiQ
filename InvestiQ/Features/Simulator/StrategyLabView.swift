@@ -74,7 +74,6 @@ struct StrategyLabView: View {
                     }
                 }
                 if let result = model.strategy { ResultCard(model: model, strategy: result, benchmark: model.benchmark) }
-                GeneralInformationNote()
             }
             .padding(Spacing.xl)
         }

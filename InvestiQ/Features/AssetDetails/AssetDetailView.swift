@@ -58,7 +58,6 @@ private struct AssetDetailContent: View {
                 if let etf = model.etf { ETFFactsCard(etf: etf) }
                 AssetAnalysisCards(model: analysis, kind: model.entry?.instrument.kind)
                 DataSourcesCard(model: model)
-                GeneralInformationNote()
             }
             .padding(Spacing.xl)
         }

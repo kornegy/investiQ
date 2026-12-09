@@ -25,6 +25,10 @@ SemVer once releases start.
 - Dropdowns with a maximum width were centred in it, so the Strategy Lab instrument rows and the
   Simulator, Brokers and filter pickers looked indented; they now align with the rest of the column.
 - Portfolio toolbar buttons ("New portfolio", "Add transaction") no longer get truncated in a narrow window.
+- The general-information disclaimer stood in the middle of short screens (right after the content) and
+  scrolled away on long ones. It is now a quiet, centred footer at the bottom of the main window under
+  every section, and at the bottom of the comparison sheet; screens no longer repeat it. A UI test checks
+  on all ten sections that it is at the bottom, centred and shown exactly once.
 - Settings: the seven tabs no longer fit the tab strip, so labels ran into each other and clicks often
   missed a tab. Settings now has a category list on the left (like System Settings) with full-row click
   targets and the section title above its content; the last opened category is remembered.

@@ -37,6 +37,7 @@ struct MainView: View {
                 if app.educationalMode { EducationalModeBanner() }
                 SectionContainer(section: app.selectedSection)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                DisclaimerFooter()
             }
         }
     }

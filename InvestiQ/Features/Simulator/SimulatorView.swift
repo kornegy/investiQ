@@ -61,7 +61,6 @@ private struct SimulatorContent: View {
                     if let report = model.report, !report.insights.isEmpty { InsightsCard(insights: report.insights) }
                 }
                 NewSessionCard(model: model)
-                GeneralInformationNote()
             }
             .padding(Spacing.xl)
         }

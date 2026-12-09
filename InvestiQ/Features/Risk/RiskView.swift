@@ -64,7 +64,6 @@ private struct RiskContent: View {
                                        description: Text("risk.empty.description"))
                     }
                 }
-                GeneralInformationNote()
             }
             .padding(Spacing.xl)
         }

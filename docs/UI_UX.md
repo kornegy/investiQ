@@ -92,7 +92,10 @@ unless an alignment is set: `.leading` in content, `.trailing` next to a header'
 * No imperatives to trade ("buy", "sell now"), no urgency ("last chance"), no FOMO, no guarantees.
   Enforced by `scripts/lint_copy.py` for all languages.
 * Forecasts: always "range", "scenario", "historical", never "will".
-* Every analytical screen ends with "This is general information, not a personal recommendation."
+* "This is general information, not a personal recommendation." is always visible: a quiet, centred
+  footer (`DisclaimerFooter`) at the bottom of the main window's content pane under every section, and at
+  the bottom of analysis sheets (comparison). Screens do not repeat it in their content; only the
+  onboarding summary shows it inline.
 
 ## 7. Accessibility
 

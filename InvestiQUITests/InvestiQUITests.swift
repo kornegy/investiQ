@@ -93,11 +93,16 @@ final class InvestiQUITests: XCTestCase {
         XCTAssertTrue(demo.waitForExistence(timeout: 30), "welcome screen not found. Hierarchy:\n\(app.debugDescription)")
         try assertNoRawKeys(app, on: "welcome")
         demo.click()
+        XCTAssertTrue(element(app, "sidebar.overview").waitForExistence(timeout: 10))
+        let window = app.windows.firstMatch.frame
+        let foundEdge = sidebarMaxX(app, window: window)
+        let sidebarEdge = try XCTUnwrap(foundEdge, "sidebar list not found. Hierarchy:\n\(app.debugDescription)")
         for section in ["overview", "market", "portfolio", "news", "risk", "planner", "simulator", "brokers", "learn", "settings"] {
             let item = element(app, "sidebar.\(section)")
             XCTAssertTrue(item.waitForExistence(timeout: 10), "missing sidebar item \(section)")
             item.click()
             try assertNoRawKeys(app, on: section, settle: 2)
+            assertDisclaimerFooter(app, on: section, paneMidX: (sidebarEdge + window.maxX) / 2, window: window)
         }
     }
 
@@ -227,6 +232,28 @@ final class InvestiQUITests: XCTestCase {
     private static let centringTolerance: CGFloat = 30
     /// The portfolio toolbar sits right below the title bar; when it slid down it was about 210 pt lower.
     private static let toolbarMaxDistanceFromTop: CGFloat = 120
+
+    /// The footer's text ends at most this far above the window's bottom edge (footer padding is 8 pt).
+    private static let footerMaxDistanceFromBottom: CGFloat = 40
+    private static let disclaimerText = "This is general information, not a personal recommendation. "
+        + "Investing involves risk, including the loss of capital."
+
+    /// The disclaimer is on every screen exactly once, as a quiet footer: at the bottom of the window and
+    /// centred in the content pane, not inside the content where it stood in the middle of short screens.
+    @MainActor
+    private func assertDisclaimerFooter(_ app: XCUIApplication, on screen: String, paneMidX: CGFloat, window: CGRect,
+                                        file: StaticString = #filePath, line: UInt = #line) {
+        let footer = element(app, "disclaimer.footer")
+        XCTAssertTrue(footer.exists, "\(screen): disclaimer footer missing", file: file, line: line)
+        let frame = footer.frame
+        print("Layout check: \(screen) disclaimer footer \(frame), window \(window)")
+        XCTAssertLessThan(abs(frame.midX - paneMidX), Self.centringTolerance,
+                          "\(screen): disclaimer footer not centred (midX \(frame.midX), pane centre \(paneMidX))", file: file, line: line)
+        XCTAssertLessThan(window.maxY - frame.maxY, Self.footerMaxDistanceFromBottom,
+                          "\(screen): disclaimer is not at the bottom of the window", file: file, line: line)
+        let copies = app.descendants(matching: .any).matching(shows(Self.disclaimerText)).count
+        XCTAssertEqual(copies, 1, "\(screen): the disclaimer must appear once, as the footer", file: file, line: line)
+    }
 
     /// Right edge of the sidebar: the list (outline, table or its scroll view) that holds the sidebar items and
     /// stays in the left half of the window.
