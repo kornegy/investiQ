@@ -144,7 +144,7 @@ and real data never mix.
 | NFR-5 | No continuous high-frequency polling; refresh limits; Low Power Mode aware | Code review, tests of refresh policy |
 | NFR-6 | Offline: portfolio, history, transactions entry, calculators, education, cached data, simulations | Offline tests |
 | NFR-7 | Accessibility: VoiceOver labels, keyboard navigation, no colour-only information | Accessibility audit checklist |
-| NFR-8 | Localisation: Russian (primary), English, Czech; String Catalogs; CZK/EUR/USD | l10n completeness script |
+| NFR-8 | Localisation: Russian (primary), English, Czech; `Localizable.strings` generated from `Localization/*.json`; CZK/EUR/USD | l10n completeness script |
 | NFR-9 | No hidden telemetry, no analytics SDKs | Dependency audit |
 
 ## 5. Analytical statuses (no BUY/SELL)

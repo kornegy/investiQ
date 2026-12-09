@@ -83,8 +83,16 @@ published rules.
 
 ## ADR-012 Localisation through message descriptors
 
-Business logic returns `Message(key, arguments)`; the app resolves keys via String Catalogs (ru/en/cs)
-and formats typed arguments with the user's locale. Long-form lessons are per-language JSON.
+Business logic returns `Message(key, arguments)`; the app resolves keys from `Localizable.strings`
+(ru/en/cs) and formats typed arguments with the user's locale. Long-form lessons are per-language JSON.
+
+Amendment (2026-12): the strings were first shipped as a String Catalog (`Localizable.xcstrings`)
+generated from `Localization/*.json`. Xcode re-serialises a catalog in its own format whenever it builds
+the target, even with `SWIFT_EMIT_LOC_STRINGS = NO`, so every local build left a change in a generated,
+tracked file and blocked `git pull`. The generator now writes one `Localizable.strings` per language,
+which Xcode never rewrites; at run time nothing changes (Xcode compiles a catalog into the same files).
+No plural rules are used; if they are needed later, generate `.stringsdict` files the same way. CI fails
+if building or testing the app changes any tracked file.
 
 ## ADR-013 Xcode project with file-system synchronised groups + local package
 
@@ -104,3 +112,19 @@ with `#available(macOS 26, *)`. Building requires Xcode 26+.
 
 No mutable positions table. `PortfolioLedger` replays transactions; valuation snapshots store the ledger
 hash so cached values are verifiable and automatically invalidated.
+
+## ADR-017 AI providers: Apple on-device, local Ollama, Claude Messages API over raw HTTPS
+
+**Context.** Spec §24 asks for an `AIProvider` interface with local models (Ollama), Apple Foundation
+Models and external LLM APIs, all optional. Swift has no official Anthropic SDK.
+**Decision.** `AIProvider` (`InvestiQData/AI`) with three adapters: `AppleOnDeviceAIProvider`
+(`FoundationModels`, `@available(macOS 26)`, injected by the app), `OllamaProvider` (loopback only) and
+`AnthropicMessagesProvider` — raw HTTPS `POST /v1/messages`, `anthropic-version: 2026-10-21`, default
+model `claude-opus-5-5` (user-changeable), explicit `output_config.effort`, structured output via
+`output_config.format` (JSON schema), server-side refusal fallback (`fallbacks: "default"`), `stop_reason`
+checked before reading content, no tools, no sampling parameters. A single `AIService` applies consent,
+eligibility, minimisation, secret scanning and output validation for every provider.
+**Consequences.** No new dependency. Plain HTTP is permitted only to loopback addresses
+(`HTTPRequest.usesAllowedTransport`); ATS does not apply to loopback, so no ATS exception is needed. The
+default external model can be changed in Settings without a code change.
+

@@ -71,18 +71,31 @@ tabs: **Overview** (chart, key metrics), **Analysis** (stock/bond/ETF specific),
 | Gains/losses | Text + arrow glyph (▲/▼/–) + sign; colour only as reinforcement; colour-blind safe palette (blue/orange option in Settings) |
 | Components | `Card`, `MetricTile`, `InfoTooltip`, `SourceBadge`, `FreshnessBadge`, `StatusBadge`, `EmptyStateView`, `ErrorStateView`, `OfflineBanner`, `DemoBanner`, `ExternalLinkButton`, `FormSection`, `CurrencyField`, `DataTable` (SwiftUI `Table`), chart wrappers (`LineChartCard`, `AllocationChart`, `RangeBandChart`) |
 
+Settings uses a category list on the left of its pane (General, Security, Data providers, Notifications,
+AI, Backup & data, Legal) and shows the category title above its content. It is not a `TabView`: seven
+categories with Russian and Czech labels overflow the macOS tab strip, which then misses clicks.
+
 ## 5. States
 
 Every data view implements: **loading** (skeleton/ProgressView with label), **empty** (explanation +
 primary action), **error** (plain-language cause + retry), **offline** (banner + cached data with age),
 **stale** (badge), **partial** (missing fields listed), **demo** (persistent banner).
 
+Empty states use `EmptyStateView`, never `ContentUnavailableView` directly: that view is only as wide as its
+text, so inside the leading-aligned stacks screens and cards use it sat at their left edge. `EmptyStateView`
+is centred across the full width, and with `fillsHeight` (the only content below a toolbar) fills the pane
+so the toolbar stays at the top. A dropdown `Picker` given `.frame(maxWidth:)` is centred in that frame
+unless an alignment is set: `.leading` in content, `.trailing` next to a header's right edge.
+
 ## 6. Copy rules
 
 * No imperatives to trade ("buy", "sell now"), no urgency ("last chance"), no FOMO, no guarantees.
   Enforced by `scripts/lint_copy.py` for all languages.
 * Forecasts: always "range", "scenario", "historical", never "will".
-* Every analytical screen ends with "This is general information, not a personal recommendation."
+* "This is general information, not a personal recommendation." is always visible: a quiet, centred
+  footer (`DisclaimerFooter`) at the bottom of the main window's content pane under every section, and at
+  the bottom of analysis sheets (comparison). Screens do not repeat it in their content; only the
+  onboarding summary shows it inline.
 
 ## 7. Accessibility
 
